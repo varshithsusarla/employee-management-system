@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <span class="navbar-brand fw-bold">
+                Employee Management System
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="mb-0">
+        Welcome, {{ session.get('username') }}!
+    </h5>
+
+    <form action="{{ url_for('logout') }}" method="POST" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">
+            Logout
+        </button>
+    </form>
+</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Employee Directory</h2>
+
+            <a href="{{ url_for('add_employee') }}"
+               class="btn btn-primary">
+                + Add Employee
+            </a>
+            <a href="{{ url_for('export_employees') }}" class="btn btn-success">
+    Export CSV
+</a>
+        </div>
+
+        <p class="text-muted">Manage employee information</p>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Employees</h6>
+                        <h3 class="text-primary">
+                            {{ stats.total_employees }}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Departments</h6>
+                        <h3 style="color: #9333ea;">
+                            {{ stats.total_departments }}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Salary</h6>
+                        <h3 class="text-success">
+                            ₹{{ "{:,.2f}".format(stats.total_salary) }}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Average Salary</h6>
+                        <h3 style="color: #ea580c;">
+                            ₹{{ "{:,.2f}".format(stats.average_salary) }}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row mb-3">
+
+            <div class="col-md-8 mb-2">
+                <input type="text"
+                       id="searchInput"
+                       class="form-control"
+                       placeholder="Search by name, email or department...">
+            </div>
+
+            <div class="col-md-4 mb-2">
+                <select id="departmentFilter" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for department in employees | map(attribute='department') | unique | sort %}
+                    <option value="{{ department }}">
+                        {{ department }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>{{ employee.id }}</td>
+                        <td>{{ employee.name }}</td>
+                        <td>{{ employee.email }}</td>
+                        <td>{{ employee.department }}</td>
+                        <td>₹{{ "{:,.2f}".format(employee.salary) }}</td>
+
+                        <td>
+                            <a href="{{ url_for('edit_employee', id=employee.id) }}"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <form action="{{ url_for('delete_employee', id=employee.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
