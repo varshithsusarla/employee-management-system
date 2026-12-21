@@ -61,7 +61,7 @@ employee-management-system/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/employee-management-system.git
+git clone https://github.com/varshithsusarla/employee-management-system.git
 cd employee-management-system
 ```
 
@@ -176,7 +176,7 @@ The application is intended for local development and educational purposes. Prod
 
 ### Admin Login
 
-![Admin Login](screenshots/admin login.png)
+![Admin Login](screenshots/login.png)
 
 ### Employee Dashboard
 
@@ -184,11 +184,11 @@ The application is intended for local development and educational purposes. Prod
 
 ### Add Employee
 
-![Add Employee](screenshots/add employee.png)
+![Add Employee](screenshots/add-employee.png)
 
 ### Edit Employee
 
-![Edit Employee](screenshots/edit employee.png)
+![Edit Employee](screenshots/edit-employee.png)
 ## Author
 
 **Varshith Susarla**
